@@ -1,0 +1,128 @@
+import java.sql.*;        // For JDBC (optional, enable if DB is used)
+import java.util.*;       // For Collections
+
+// 🔹 Abstract Class (Base)
+abstract class Person {
+    protected String name;
+    protected int age;
+
+    // Constructor
+    public Person(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    // Abstract method
+    abstract void displayInfo();
+}
+
+// 🔹 Student class (Inheritance from Person + Encapsulation)
+class Student extends Person {
+    private int rollNo;
+    private double marks;
+    public static String institute = "DIV-22"; // static variable
+    public final String course = "Java OOP";   // final variable
+
+    // Constructor
+    public Student(int rollNo, String name, int age, double marks) {
+        super(name, age);
+        this.rollNo = rollNo;
+        this.marks = marks;
+    }
+
+    // Getter & Setter (Encapsulation)
+    public int getRollNo() { return rollNo; }
+    public void setMarks(double marks) { this.marks = marks; }
+
+    // Polymorphism → Method Overriding
+    @Override
+    void displayInfo() {
+        System.out.println("Roll: " + rollNo + " | Name: " + name + 
+                           " | Age: " + age + " | Marks: " + marks +
+                           " | Course: " + course);
+    }
+}
+
+// 🔹 Custom Exception
+class StudentNotFoundException extends Exception {
+    public StudentNotFoundException(String msg) {
+        super(msg);
+    }
+}
+
+// 🔹 Manager class using Collections
+class StudentManager {
+    private List<Student> students = new ArrayList<>();
+
+    public void addStudent(Student s) {
+        students.add(s);
+    }
+
+    public void displayAll() {
+        for (Student s : students) {
+            s.displayInfo();
+        }
+    }
+
+    // Searching (Linear Search)
+    public Student findStudent(int roll) throws StudentNotFoundException {
+        for (Student s : students) {
+            if (s.getRollNo() == roll) return s;
+        }
+        throw new StudentNotFoundException("Student with roll " + roll + " not found!");
+    }
+
+    // Sorting by Marks
+    public void sortByMarks() {
+        students.sort((s1, s2) -> Double.compare(s1.getRollNo(), s2.getRollNo()));
+    }
+}
+
+// 🔹 Main class
+public class Div22Demo {
+    public static void main(String[] args) {
+        StudentManager manager = new StudentManager();
+
+        // Adding Students (Array of Objects + Constructor)
+        manager.addStudent(new Student(1, "Rakesh", 20, 85));
+        manager.addStudent(new Student(2, "Anita", 21, 92));
+        manager.addStudent(new Student(3, "Vikram", 19, 76));
+
+        System.out.println("All Students:");
+        manager.displayAll();
+
+        // Exception Handling
+        try {
+            Student s = manager.findStudent(2);
+            System.out.println("\nFound Student:");
+            s.displayInfo();
+        } catch (StudentNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        // Sorting
+        System.out.println("\nAfter Sorting:");
+        manager.sortByMarks();
+        manager.displayAll();
+
+        // Optional JDBC Demo
+        try {
+            // (Enable MySQL before running this part)
+            Connection con = DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/testdb", "root", "password");
+            Statement stmt = con.createStatement();
+            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS student(roll INT, name VARCHAR(50), marks DOUBLE)");
+            stmt.executeUpdate("INSERT INTO student VALUES(101,'Kiran',88.5)");
+
+            ResultSet rs = stmt.executeQuery("SELECT * FROM student");
+            System.out.println("\nFrom Database:");
+            while (rs.next()) {
+                System.out.println(rs.getInt("roll") + " | " + rs.getString("name") +
+                        " | " + rs.getDouble("marks"));
+            }
+            con.close();
+        } catch (Exception e) {
+            System.out.println("JDBC Skipped / Error: " + e.getMessage());
+        }
+    }
+}
